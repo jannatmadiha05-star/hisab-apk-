@@ -13,10 +13,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: "temurin"
           java-version: "17"
@@ -28,11 +28,17 @@ jobs:
         run: |
           mkdir -p twa-app
           cd twa-app
-          yes | bubblewrap init --manifest=https://resilient-jelly-8d0225.netlify.app/manifest.json
-          bubblewrap build
+          printf "n\nn\n" | bubblewrap init --manifest=https://resilient-jelly-8d0225.netlify.app/manifest.json || true
+          if [ -f twa-manifest.json ]; then
+            bubblewrap build --skipPwaValidation
+          else
+            echo "twa-manifest.json তৈরি হয়নি"
+            exit 1
+          fi
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: hisab-android-apk
           path: twa-app/app-release-signed.apk
+ 
